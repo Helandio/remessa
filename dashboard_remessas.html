@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#1E2B3A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Controle de Remessas — Missão do Tocantins</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: #f0f0ee;
+    color: #1a1a18;
+    min-height: 100vh;
+    padding: 10px;
+  }
+
+  .container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    max-width: 1100px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .header {
+    width: 100%;
+    background: #1E2B3A;
+    border-radius: 14px;
+    padding: 18px 16px;
+    text-align: center;
+    border: 1px solid #2D3F52;
+  }
+  .header-sub { font-size: 10px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: #7BA7C8; margin-bottom: 6px; }
+  .header-title { font-size: 19px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #E8F1F8; }
+  .header-line { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; }
+  .header-line-bar { flex: 1; height: 1px; background: #2D3F52; max-width: 60px; }
+  .header-dot { width: 4px; height: 4px; border-radius: 50%; background: #378ADD; }
+
+  /* MENU BAR — uma linha, scroll horizontal se necessário */
+  .menu-bar {
+    width: 100%;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    overflow-x: hidden;
+  }
+  .menu-tabs {
+    display: flex;
+    gap: 5px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+    justify-content: center;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .menu-tabs::-webkit-scrollbar { display: none; }
+  .menu-bar::-webkit-scrollbar { display: none; }
+  .menu-bar::-webkit-scrollbar { display: none; }
+
+  .menu-label { font-size: 10px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; flex-shrink: 0; }
+  .menu-divider { width: 1px; height: 16px; background: #ddd; flex-shrink: 0; }
+
+  .wbtn {
+    font-size: 9px; font-family: inherit; text-transform: uppercase; letter-spacing: 0.02em;
+    padding: 5px 9px; border-radius: 7px; cursor: pointer; transition: all 0.2s;
+    border: 1px solid #ccc; background: #fff; color: #666; font-weight: 400;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .wbtn:hover { background: #f5f5f3; color: #333; }
+  .wbtn.on {
+    background: #378ADD; color: #fff; border-color: #1a6ab5; font-weight: 600;
+    box-shadow: 0 3px 12px rgba(55,138,221,0.6);
+    transform: translateY(-1px);
+  }
+
+  .rbtn {
+    font-size: 9px; font-family: inherit; text-transform: uppercase; letter-spacing: 0.02em;
+    padding: 5px 9px; border-radius: 7px; cursor: pointer; transition: all 0.2s;
+    border: 1px solid #ccc; background: #fff; color: #666;
+    display: inline-flex; align-items: center; gap: 4px;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .rbtn:hover { background: #f5f5f3; color: #333; }
+  .rbtn.on { color: #fff; border-color: transparent; font-weight: 600; }
+
+  .rdot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+
+  .scards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    width: 100%;
+  }
+  .scard { border-radius: 12px; padding: 12px 14px; text-align: center; }
+
+  /* LEGENDA — uma linha com scroll se precisar */
+  .legenda {
+    width: 100%;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .legenda-title { font-size: 10px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: 0.05em; }
+  .legenda-items { display: flex; gap: 12px; flex-wrap: nowrap; overflow-x: auto; width: 100%; justify-content: center; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .legenda-items::-webkit-scrollbar { display: none; }
+  .legenda::-webkit-scrollbar { display: none; }
+
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .leg-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .leg-txt { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
+
+  .dgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+
+  .dcard {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 14px 10px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .canvas-wrap { position: relative; width: 110px; height: 110px; flex-shrink: 0; }
+  .canvas-label {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  .pct-value { font-size: 20px; font-weight: 700; }
+  .pct-sub { font-size: 9px; color: #aaa; text-transform: uppercase; letter-spacing: 0.04em; }
+
+  .dist-name {
+    font-size: 11px; font-weight: 700; color: #1a1a18;
+    line-height: 1.3; text-transform: uppercase; letter-spacing: 0.04em; text-align: center;
+  }
+
+  .ig-header { font-size: 10px; color: #aaa; padding: 6px 0 4px; border-bottom: 1px solid #eee; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .ig-ok { font-size: 11px; color: #0F6E56; padding: 6px 0 0; text-align: center; }
+  .ig-row { display: flex; align-items: center; justify-content: space-between; padding: 5px 0; border-top: 1px solid #eee; }
+  .ig-nome { font-size: 11px; color: #555; flex: 1; padding-right: 6px; }
+  .ig-badge { font-size: 11px; font-weight: 700; color: #A32D2D; background: #FCEBEB; padding: 2px 7px; border-radius: 10px; white-space: nowrap; }
+
+  /* RESPONSIVO */
+  @media (max-width: 480px) {
+    body { padding: 8px 6px; }
+    .scards-grid { grid-template-columns: repeat(2, 1fr); }
+    .header-title { font-size: 16px; }
+    .dgrid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  }
+
+  @media (min-width: 481px) and (max-width: 768px) {
+    .scards-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (min-width: 769px) {
+    .scards-grid { grid-template-columns: repeat(4, 1fr); }
+    .dgrid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+    body { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-sub"><i class="ti ti-map-2"></i>&nbsp;Missão do Tocantins</div>
+    <div class="header-title">Controle de Remessas</div>
+    <div class="header-line">
+      <div class="header-line-bar"></div>
+      <div class="header-dot"></div>
+      <div class="header-line-bar"></div>
+    </div>
+  </div>
+
+  <div class="menu-bar">
+    <span class="menu-label"><i class="ti ti-calendar"></i>&nbsp;Semana</span>
+    <div class="menu-tabs" id="wtabs"></div>
+  </div>
+  </div>
+
+  <div class="scards-grid" id="scards"></div>
+
+  <div class="legenda">
+    <span class="legenda-title">Legenda</span>
+    <div class="legenda-items">
+      <span class="leg-item"><span class="leg-dot" style="background:#0F6E56;"></span><span class="leg-txt" style="color:#0F6E56;">Na Média</span></span>
+      <span class="leg-item"><span class="leg-dot" style="background:#C8820A;"></span><span class="leg-txt" style="color:#C8820A;">Chegando na Média</span></span>
+      <span class="leg-item"><span class="leg-dot" style="background:#E24B4A;"></span><span class="leg-txt" style="color:#E24B4A;">Longe da Média</span></span>
+    </div>
+  </div>
+
+  <div class="menu-bar">
+    <span class="menu-label"><i class="ti ti-map-pin"></i>&nbsp;Região</span>
+    <div class="menu-tabs" id="rtabs"></div>
+  </div>
+  </div>
+
+  <div class="dgrid" id="dgrid"></div>
+
+</div>
+
+<script>
+/* ============================================================
+   DADOS — atualize aqui a cada nova semana
+   ============================================================ */
+var TOTAL_IGREJAS = 222;
+
+var IGREJAS = {"EXTREMO NORTE": {"Augustinópolis": [{"nome": "Vinte Mil", "status": [0, 1, 1, 1, 1]}, {"nome": "Augustinópolis (sede)", "status": [1, 1, 1, 1, 1]}, {"nome": "Bairro Boa Vista", "status": [0, 0, 0, 0, 1]}, {"nome": "Bairro Novo Horizonte", "status": [0, 0, 0, 1, 1]}, {"nome": "Carrasco Bonito", "status": [0, 0, 0, 0, 0]}, {"nome": "Sampaio", "status": [0, 0, 1, 1, 1]}, {"nome": "Vila Tucum", "status": [0, 0, 1, 1, 1]}, {"nome": "Bairro São José", "status": [0, 0, 0, 0, 1]}, {"nome": "Praia Norte", "status": [0, 0, 0, 0, 1]}], "Tocantinópolis": [{"nome": "Aguiarnópolis", "status": [0, 0, 0, 0, 0]}, {"nome": "Alto Bonito", "status": [0, 0, 0, 1, 1]}, {"nome": "Tocantinópolis (sede)", "status": [0, 0, 0, 0, 1]}, {"nome": "Cachoeirinha", "status": [1, 1, 1, 1, 1]}, {"nome": "Folha Grossa", "status": [1, 1, 1, 1, 1]}, {"nome": "Luzinópolis", "status": [1, 1, 1, 1, 1]}, {"nome": "Santa Terezinha do Tocantins", "status": [0, 0, 1, 1, 1]}, {"nome": "São Bento do Tocantins", "status": [1, 1, 1, 1, 1]}, {"nome": "Antônio Pereira", "status": [0, 0, 0, 0, 0]}, {"nome": "Nazaré", "status": [0, 0, 0, 0, 0]}], "Araguatins": [{"nome": "Beira Rio", "status": [0, 0, 0, 0, 1]}, {"nome": "Esperantina", "status": [0, 0, 0, 0, 1]}, {"nome": "Vila do Gato", "status": [0, 0, 0, 0, 0]}, {"nome": "Buriti do Tocantins", "status": [1, 1, 1, 1, 1]}, {"nome": "Vila Cidinha", "status": [0, 0, 0, 0, 0]}, {"nome": "Vila Tocantins", "status": [0, 0, 0, 0, 1]}, {"nome": "Araguatins (sede)", "status": [0, 0, 0, 0, 1]}, {"nome": "Nova Araguatins", "status": [0, 0, 0, 0, 0]}, {"nome": "São Sebastião do Tocantins", "status": [0, 0, 0, 0, 1]}], "Sitio Novo": [{"nome": "Olho D'água do Côco", "status": [0, 0, 1, 1, 1]}, {"nome": "Axixá do Tocantins", "status": [0, 0, 0, 0, 0]}, {"nome": "Bela Vista - Sítio Novo", "status": [0, 0, 0, 0, 0]}, {"nome": "Imbiral", "status": [1, 1, 1, 1, 1]}, {"nome": "Jatobal", "status": [0, 0, 0, 0, 1]}, {"nome": "JK", "status": [1, 1, 1, 1, 1]}, {"nome": "São Miguel do Tocantins", "status": [0, 1, 1, 1, 1]}, {"nome": "Sumaúma", "status": [1, 1, 1, 1, 1]}, {"nome": "Grota do Meio", "status": [0, 0, 0, 0, 0]}, {"nome": "Itaguatins", "status": [0, 0, 0, 0, 0]}, {"nome": "Maurilândia", "status": [0, 0, 0, 0, 1]}, {"nome": "Sítio Novo (sede)", "status": [0, 0, 0, 0, 0]}]}, "NORTE": {"Araguaína Central": [{"nome": "Araguaína (sede)", "status": [0, 0, 0, 0, 1]}, {"nome": "Assentamento Mata Azul", "status": [0, 1, 1, 1, 1]}, {"nome": "Muricilândia", "status": [1, 1, 1, 1, 1]}, {"nome": "P.a Reunidas", "status": [1, 1, 1, 1, 1]}, {"nome": "Santa Fé do Araguaia", "status": [1, 1, 1, 1, 1]}, {"nome": "Baviera", "status": [0, 0, 0, 0, 0]}, {"nome": "Novo Horizonte", "status": [0, 0, 0, 1, 1]}], "Colinas": [{"nome": "Colinas do Tocantins (sede)", "status": [0, 0, 0, 0, 1]}, {"nome": "Arapoema", "status": [0, 0, 0, 0, 0]}, {"nome": "Itacajá", "status": [1, 1, 1, 1, 1]}, {"nome": "Nova Olinda", "status": [1, 1, 1, 1, 1]}, {"nome": "Pau D'arco", "status": [0, 0, 0, 0, 1]}, {"nome": "Santa Rosa - Colinas", "status": [1, 1, 1, 1, 1]}, {"nome": "Campos Lindos", "status": [0, 0, 1, 1, 1]}, {"nome": "Palmeirante", "status": [0, 0, 0, 0, 1]}, {"nome": "Santo Antônio", "status": [0, 0, 0, 0, 0]}], "Setor Oeste": [{"nome": "Monte Sinai", "status": [0, 0, 0, 0, 0]}, {"nome": "Setor Noroeste", "status": [0, 0, 0, 0, 1]}, {"nome": "Entroncamento", "status": [1, 1, 1, 1, 1]}, {"nome": "Lago Azul", "status": [1, 1, 1, 1, 1]}, {"nome": "Nova Araguaína", "status": [0, 0, 0, 1, 1]}, {"nome": "Vila Azul", "status": [1, 1, 1, 1, 1]}, {"nome": "Bairro de Fátima", "status": [0, 0, 0, 0, 0]}, {"nome": "Bairro São João", "status": [0, 0, 0, 0, 1]}, {"nome": "Santa Luzia", "status": [0, 0, 0, 0, 0]}, {"nome": "Setor Oeste (sede)", "status": [0, 0, 0, 0, 0]}], "Setor Raízal": [{"nome": "Costa Esmeralda", "status": [0, 1, 1, 1, 1]}, {"nome": "Setor Barros", "status": [0, 0, 0, 0, 0]}, {"nome": "Setor Raízal (sede)", "status": [0, 0, 0, 1, 1]}, {"nome": "Araguaína Sul", "status": [0, 0, 0, 0, 0]}, {"nome": "Babaçulândia", "status": [1, 1, 1, 1, 1]}, {"nome": "Barra do Ouro", "status": [0, 0, 0, 0, 0]}, {"nome": "Jardim Europa", "status": [1, 1, 1, 1, 1]}, {"nome": "Maracanã", "status": [0, 0, 0, 0, 0]}, {"nome": "Vila Ribeiro", "status": [0, 0, 1, 1, 1]}, {"nome": "Bairro Eldorado - Araguaína", "status": [0, 0, 1, 1, 1]}, {"nome": "Filadélfia - To", "status": [0, 0, 0, 0, 1]}, {"nome": "Vila Norte", "status": [0, 0, 1, 1, 1]}], "Wanderlândia": [{"nome": "Riachinho", "status": [0, 0, 0, 0, 0]}, {"nome": "Wanderlândia (sede)", "status": [0, 0, 0, 0, 0]}, {"nome": "Xambioá", "status": [0, 0, 0, 0, 1]}, {"nome": "Alto Bonito II", "status": [0, 0, 0, 0, 0]}, {"nome": "Angico", "status": [0, 0, 0, 0, 0]}, {"nome": "Araguanã", "status": [0, 0, 0, 0, 1]}, {"nome": "Darcinópolis", "status": [0, 0, 0, 0, 0]}, {"nome": "Palmeiras", "status": [1, 1, 1, 1, 1]}, {"nome": "Piraquê", "status": [1, 1, 1, 1, 1]}, {"nome": "Ananás", "status": [0, 0, 0, 1, 1]}, {"nome": "Chapadinha II", "status": [0, 0, 1, 1, 1]}, {"nome": "Novo Éden - To", "status": [0, 0, 0, 0, 1]}, {"nome": "Vila Planalto", "status": [0, 0, 0, 0, 1]}]}, "ENTORNO": {"Colméia": [{"nome": "Setor Pestana", "status": [0, 0, 0, 0, 1]}, {"nome": "Centenário", "status": [1, 1, 1, 1, 1]}, {"nome": "Colméia (sede)", "status": [0, 0, 0, 1, 1]}, {"nome": "Couto de Magalhães", "status": [0, 0, 0, 1, 1]}, {"nome": "Goianorte", "status": [0, 0, 0, 0, 0]}, {"nome": "Guaraí", "status": [0, 0, 0, 0, 0]}, {"nome": "Pedro Afonso", "status": [1, 1, 1, 1, 1]}, {"nome": "Pequizeiro", "status": [1, 1, 1, 1, 1]}, {"nome": "Setor Sul - Colméia", "status": [0, 0, 0, 0, 0]}, {"nome": "Bom Jesus do Tocantins", "status": [0, 0, 0, 0, 0]}, {"nome": "Setor Aeroporto II", "status": [0, 0, 0, 0, 0]}], "Divinópolis": [{"nome": "Caseara", "status": [1, 1, 1, 1, 1]}, {"nome": "Dois Irmãos do Tocantins", "status": [0, 0, 1, 1, 1]}, {"nome": "Marianópolis do Tocantins", "status": [1, 1, 1, 1, 1]}, {"nome": "Pa Tarumã", "status": [1, 1, 1, 1, 1]}, {"nome": "Santa Clara", "status": [0, 0, 0, 1, 1]}, {"nome": "Setor Fernandinho", "status": [0, 0, 0, 1, 1]}, {"nome": "Várgea Dourada", "status": [0, 0, 1, 1, 1]}, {"nome": "Abreulândia", "status": [0, 0, 0, 0, 0]}, {"nome": "Araguacema", "status": [0, 0, 0, 0, 0]}, {"nome": "Campina Verde", "status": [0, 0, 0, 0, 0]}, {"nome": "Divinópolis do Tocantins (sede)", "status": [0, 0, 0, 0, 0]}, {"nome": "Piracema", "status": [0, 0, 0, 1, 1]}], "Miracema": [{"nome": "Pedreiras", "status": [0, 0, 0, 1, 1]}, {"nome": "Santos Dumont", "status": [0, 0, 0, 0, 1]}, {"nome": "Lajeado", "status": [0, 0, 1, 1, 1]}, {"nome": "Miranorte", "status": [1, 1, 1, 1, 1]}, {"nome": "Setor Universitário", "status": [1, 1, 1, 1, 1]}, {"nome": "Tocantínia", "status": [1, 1, 1, 1, 1]}, {"nome": "Assentamento Irmã Adelaide", "status": [0, 0, 0, 0, 1]}, {"nome": "Barrolândia", "status": [0, 0, 0, 0, 0]}, {"nome": "Ebenézer", "status": [0, 0, 0, 0, 1]}, {"nome": "Flamboyant (sede)", "status": [0, 0, 0, 0, 1]}], "Paraíso do Tocantins": [{"nome": "Jardim Paulista", "status": [0, 1, 1, 1, 1]}, {"nome": "Padre Josimo", "status": [1, 1, 1, 1, 1]}, {"nome": "Setor Oeste - Paraíso", "status": [0, 0, 0, 1, 1]}, {"nome": "Cristalândia", "status": [0, 0, 1, 1, 1]}, {"nome": "Nova Rosalândia", "status": [0, 0, 0, 0, 1]}, {"nome": "Paraíso do Tocantins (sede)", "status": [0, 0, 0, 0, 0]}, {"nome": "Pouso Alegre", "status": [0, 0, 0, 0, 0]}, {"nome": "Vila Regina", "status": [0, 0, 0, 0, 1]}], "Porto Nacional": [{"nome": "Porto Nacional (sede)", "status": [0, 0, 0, 0, 1]}, {"nome": "Silvanópolis", "status": [0, 0, 1, 1, 1]}, {"nome": "Vila Nova - Porto Nacional", "status": [0, 0, 0, 0, 0]}, {"nome": "Pindorama", "status": [1, 1, 1, 1, 1]}, {"nome": "Brejinho de Nazaré", "status": [0, 0, 0, 0, 0]}, {"nome": "Fátima", "status": [0, 0, 0, 1, 1]}, {"nome": "Novo Planalto", "status": [0, 0, 0, 0, 0]}, {"nome": "Ponte Alta do Tocantins", "status": [0, 0, 0, 0, 1]}, {"nome": "Santa Rosa do Tocantins", "status": [0, 0, 0, 0, 1]}]}, "SUL": {"Dianópolis": [{"nome": "Jardim Serrano", "status": [0, 0, 0, 0, 1]}, {"nome": "Paranã", "status": [0, 1, 1, 1, 1]}, {"nome": "Ponte Alta do Bom Jesus", "status": [0, 0, 0, 0, 1]}, {"nome": "Bela Vista - Dianópolis", "status": [0, 0, 0, 0, 0]}, {"nome": "Combinado", "status": [1, 1, 1, 1, 1]}, {"nome": "Lavandeira", "status": [1, 1, 1, 1, 1]}, {"nome": "Nova Cidade", "status": [0, 0, 1, 1, 1]}, {"nome": "Almas", "status": [0, 0, 0, 0, 0]}, {"nome": "Aurora do Tocantins", "status": [0, 0, 0, 0, 0]}, {"nome": "Dianópolis (sede)", "status": [0, 0, 0, 0, 0]}, {"nome": "Natividade", "status": [0, 0, 0, 0, 0]}, {"nome": "Porto Alegre", "status": [0, 0, 0, 0, 0]}, {"nome": "Taguatinga - To", "status": [0, 0, 0, 1, 1]}], "Gurupi Central": [{"nome": "Bela Vista - Gurupi", "status": [0, 0, 0, 1, 1]}, {"nome": "Gurupi (sede)", "status": [0, 0, 0, 1, 1]}, {"nome": "Vila Íris", "status": [0, 0, 0, 1, 1]}, {"nome": "Jaú do Tocantins", "status": [0, 0, 0, 0, 0]}, {"nome": "Palmeirópolis", "status": [0, 0, 0, 0, 1]}], "Jardim Eldorado": [{"nome": "Campo Bello", "status": [0, 1, 1, 1, 1]}, {"nome": "Parque das Acácias", "status": [0, 0, 0, 1, 1]}, {"nome": "Dueré", "status": [1, 1, 1, 1, 1]}, {"nome": "Jardim dos Buritis", "status": [0, 0, 0, 0, 1]}, {"nome": "Jardim Eldorado (sede)", "status": [0, 0, 0, 0, 0]}, {"nome": "Lagoa da Confusão", "status": [1, 1, 1, 1, 1]}, {"nome": "Setor Pedroso", "status": [1, 1, 1, 1, 1]}, {"nome": "Vila Independência", "status": [0, 0, 0, 0, 0]}], "Jardim Sevilha": [{"nome": "Avenida Brasília", "status": [0, 0, 0, 1, 1]}, {"nome": "Jardim Sevilha (sede)", "status": [0, 0, 0, 0, 1]}, {"nome": "Cidade Industrial", "status": [1, 1, 1, 1, 1]}, {"nome": "Alvorada", "status": [0, 0, 0, 0, 1]}, {"nome": "Formoso do Araguaia", "status": [0, 0, 0, 0, 0]}, {"nome": "Vila Nova - Gurupi", "status": [0, 0, 0, 0, 0]}], "São Félix": [{"nome": "Vila Santo Antônio (sede)", "status": [0, 0, 0, 0, 1]}, {"nome": "Fontoura", "status": [1, 1, 1, 1, 1]}, {"nome": "Hawalo", "status": [1, 1, 1, 1, 1]}, {"nome": "São Domingos", "status": [1, 1, 1, 1, 1]}, {"nome": "Luciara", "status": [0, 0, 1, 1, 1]}, {"nome": "São Félix do Araguaia (centro)", "status": [0, 0, 0, 0, 0]}]}, "CENTRAL": {"305 Norte": [{"nome": "Morumbi", "status": [0, 0, 0, 0, 1]}, {"nome": "Palmas | 405 Norte", "status": [0, 0, 0, 1, 1]}, {"nome": "Palmas | 604 Norte", "status": [0, 0, 0, 0, 1]}, {"nome": "Móia", "status": [1, 1, 1, 1, 1]}, {"nome": "Palmas | 305 Norte (sede)", "status": [1, 1, 1, 1, 1]}, {"nome": "Park dos Buritis", "status": [0, 0, 0, 0, 0]}, {"nome": "Jardim Bela Vista", "status": [0, 0, 0, 0, 1]}, {"nome": "Palmas | 605 Norte", "status": [0, 0, 0, 1, 0]}], "706 Sul": [{"nome": "Palmas | 1104 Sul", "status": [0, 0, 0, 0, 1]}, {"nome": "Aparecida do Rio Negro", "status": [0, 0, 0, 0, 0]}, {"nome": "Bonfinópolis", "status": [0, 0, 0, 0, 0]}, {"nome": "Lizarda", "status": [1, 1, 1, 1, 1]}, {"nome": "Novo Acordo", "status": [0, 0, 0, 0, 1]}, {"nome": "Palmas | 706 Sul (sede)", "status": [0, 0, 0, 0, 1]}, {"nome": "Taquaruçu Grande", "status": [0, 0, 1, 1, 1]}, {"nome": "Palmas | 1406 Sul", "status": [0, 0, 0, 0, 1]}], "Taquaralto": [{"nome": "Lagoa do Tocantins", "status": [0, 0, 1, 1, 1]}, {"nome": "Morada do Sol II", "status": [0, 0, 1, 1, 1]}, {"nome": "Taquaruçu", "status": [0, 1, 1, 1, 1]}, {"nome": "Buritirana", "status": [1, 1, 1, 1, 1]}, {"nome": "Morada do Sol", "status": [0, 0, 0, 0, 0]}, {"nome": "Santa Fé II", "status": [1, 1, 1, 1, 1]}, {"nome": "Sol Nascente", "status": [0, 0, 0, 0, 1]}, {"nome": "Taquaralto (sede)", "status": [1, 1, 1, 1, 1]}], "Jardim Aureny II": [{"nome": "Bela Vista - Taquaralto", "status": [0, 0, 0, 0, 1]}, {"nome": "Jardim Aureny II (sede)", "status": [0, 0, 0, 1, 1]}, {"nome": "Santa Bárbara", "status": [0, 0, 0, 0, 1]}, {"nome": "Taquari", "status": [0, 1, 1, 1, 1]}, {"nome": "Santa Helena", "status": [0, 0, 0, 0, 1]}, {"nome": "Sônia Regina", "status": [1, 1, 1, 1, 1]}, {"nome": "Taquari Sul", "status": [1, 1, 1, 1, 1]}], "Jardim Aureny IV": [{"nome": "Jardim Aureny III Sul", "status": [0, 1, 1, 1, 1]}, {"nome": "Jardim Aureny III", "status": [0, 0, 0, 0, 0]}, {"nome": "Jardim Aureny IV (sede)", "status": [0, 0, 0, 0, 1]}, {"nome": "Setor Irmã Dulce", "status": [0, 0, 1, 1, 1]}, {"nome": "Bertaville", "status": [0, 0, 0, 0, 0]}, {"nome": "Jardim Aureny I", "status": [0, 0, 0, 0, 0]}, {"nome": "Nova Flamboyant I", "status": [0, 0, 0, 0, 0]}, {"nome": "Setor Lago Sul", "status": [0, 0, 0, 0, 0]}], "Palmas Sul": [{"nome": "Palmas | 1303 Sul", "status": [0, 0, 0, 0, 0]}, {"nome": "Palmas | 612 Sul", "status": [1, 1, 1, 1, 1]}, {"nome": "Palmas Sul (sede)", "status": [1, 1, 1, 1, 1]}], "Palmas Central": [{"nome": "Palmas Central (sede)", "status": [0, 0, 0, 0, 1]}]}};
+
+var DATA = {
+  "EXTREMO NORTE": { color: "#378ADD", total: 40, distritos: {
+    "AUGUSTINÓPOLIS": { key:"Augustinópolis", total:9, s:[{d:8,p:1},{d:7,p:3},{d:5,p:7},{d:4,p:12},{d:1,p:20}] },
+    "TOCANTINÓPOLIS": { key:"Tocantinópolis", total:10, s:[{d:6,p:4},{d:6,p:8},{d:5,p:13},{d:4,p:19},{d:3,p:26}] },
+    "ARAGUATINS": { key:"Araguatins", total:9, s:[{d:8,p:1},{d:8,p:2},{d:8,p:3},{d:8,p:4},{d:3,p:10}] },
+    "SITIO NOVO": { key:"Sitio Novo", total:12, s:[{d:9,p:3},{d:8,p:7},{d:7,p:12},{d:7,p:17},{d:5,p:24}] }
+  }},
+  "NORTE": { color: "#1D9E75", total: 51, distritos: {
+    "ARAGUAÍNA CENTRAL": { key:"Araguaína Central", total:7, s:[{d:4,p:3},{d:3,p:7},{d:3,p:11},{d:2,p:16},{d:1,p:22}] },
+    "COLINAS": { key:"Colinas", total:9, s:[{d:6,p:3},{d:6,p:6},{d:5,p:10},{d:5,p:14},{d:2,p:21}] },
+    "SETOR OESTE": { key:"Setor Oeste", total:10, s:[{d:7,p:3},{d:7,p:6},{d:7,p:9},{d:6,p:13},{d:4,p:19}] },
+    "SETOR RAÍZAL": { key:"Setor Raízal", total:12, s:[{d:10,p:2},{d:9,p:5},{d:6,p:11},{d:5,p:18},{d:4,p:26}] },
+    "WANDERLÂNDIA": { key:"Wanderlândia", total:13, s:[{d:11,p:2},{d:11,p:4},{d:10,p:7},{d:9,p:11},{d:5,p:19}] }
+  }},
+  "ENTORNO": { color: "#D85A30", total: 50, distritos: {
+    "COLMÉIA": { key:"Colméia", total:11, s:[{d:8,p:3},{d:8,p:6},{d:8,p:9},{d:6,p:14},{d:5,p:20}] },
+    "DIVINÓPOLIS": { key:"Divinópolis", total:12, s:[{d:9,p:3},{d:9,p:6},{d:7,p:11},{d:4,p:19},{d:4,p:27}] },
+    "MIRACEMA": { key:"Miracema", total:10, s:[{d:7,p:3},{d:7,p:6},{d:6,p:10},{d:5,p:15},{d:1,p:24}] },
+    "PARAÍSO DO TOCANTINS": { key:"Paraíso do Tocantins", total:8, s:[{d:7,p:1},{d:6,p:3},{d:5,p:6},{d:4,p:10},{d:2,p:16}] },
+    "PORTO NACIONAL": { key:"Porto Nacional", total:9, s:[{d:8,p:1},{d:8,p:2},{d:7,p:4},{d:6,p:7},{d:3,p:13}] }
+  }},
+  "SUL": { color: "#A32D2D", total: 38, distritos: {
+    "DIANÓPOLIS": { key:"Dianópolis", total:13, s:[{d:11,p:2},{d:10,p:5},{d:9,p:9},{d:8,p:14},{d:6,p:21}] },
+    "GURUPI CENTRAL": { key:"Gurupi Central", total:5, s:[{d:5,p:0},{d:5,p:0},{d:5,p:0},{d:2,p:3},{d:1,p:7}] },
+    "JARDIM ELDORADO": { key:"Jardim Eldorado", total:8, s:[{d:5,p:3},{d:4,p:7},{d:4,p:11},{d:3,p:16},{d:2,p:22}] },
+    "JARDIM SEVILHA": { key:"Jardim Sevilha", total:6, s:[{d:5,p:1},{d:5,p:2},{d:5,p:3},{d:4,p:5},{d:2,p:9}] },
+    "SÃO FÉLIX": { key:"São Félix", total:6, s:[{d:3,p:3},{d:3,p:6},{d:2,p:10},{d:2,p:14},{d:1,p:19}] }
+  }},
+  "CENTRAL": { color: "#DA9942", total: 43, distritos: {
+    "305 NORTE": { key:"305 Norte", total:8, s:[{d:6,p:2},{d:6,p:4},{d:6,p:6},{d:4,p:10},{d:1,p:16}] },
+    "706 SUL": { key:"706 Sul", total:8, s:[{d:7,p:1},{d:7,p:2},{d:6,p:4},{d:6,p:6},{d:2,p:12}] },
+    "TAQUARALTO": { key:"Taquaralto", total:8, s:[{d:5,p:3},{d:4,p:7},{d:2,p:13},{d:2,p:19},{d:1,p:26}] },
+    "JARDIM AURENY II": { key:"Jardim Aureny II", total:7, s:[{d:5,p:2},{d:4,p:5},{d:4,p:8},{d:3,p:12},{d:0,p:19}] },
+    "JARDIM AURENY IV": { key:"Jardim Aureny IV", total:8, s:[{d:8,p:0},{d:7,p:1},{d:6,p:3},{d:6,p:5},{d:5,p:8}] },
+    "PALMAS SUL": { key:"Palmas Sul", total:3, s:[{d:1,p:2},{d:1,p:4},{d:1,p:6},{d:1,p:8},{d:1,p:10}] },
+    "PALMAS CENTRAL": { key:"Palmas Central", total:1, s:[{d:1,p:0},{d:1,p:0},{d:1,p:0},{d:1,p:0},{d:0,p:1}] }
+  }},
+};
+/* ============================================================
+   FIM DOS DADOS
+   ============================================================ */
+
+var regioes = Object.keys(DATA);
+var semanas = ["SEMANA 1","SEMANA 2","SEMANA 3","SEMANA 4","SEMANA 5"];
+var W = 0, R = regioes[0];
+var charts = {};
+
+function geralPend(w){
+  return regioes.reduce(function(a,r){
+    return a + Object.keys(DATA[r].distritos).reduce(function(b,dn){ return b + DATA[r].distritos[dn].s[w].p; }, 0);
+  }, 0);
+}
+function geralPct(w){ var te=TOTAL_IGREJAS*(w+1), pend=geralPend(w); return (te-pend)/te*100; }
+function pendIgreja(ig,w){ return ig.status.slice(0,Math.min(w+1,ig.status.length)).reduce(function(a,v){ return a+v; },0); }
+
+function getCor(pct, media) {
+  var diff = media - pct;
+  if (diff <= 0)  return '#0F6E56';
+  if (diff <= 10) return '#C8820A';
+  return '#E24B4A';
+}
+
+function renderStats() {
+  var te=TOTAL_IGREJAS*(W+1), pend=geralPend(W), dig=te-pend, pct=Math.round(dig/te*100);
+  document.getElementById('scards').innerHTML =
+    '<div class="scard" style="background:#1D9E75">' +
+      '<div style="font-size:10px;color:#9FE1CB;margin-bottom:6px;">% ENTREGUE GERAL</div>' +
+      '<div style="font-size:26px;font-weight:700;color:#fff">' + pct + '%</div>' +
+      '<div style="font-size:10px;color:#9FE1CB;margin-top:3px;">ALVO DA SEMANA</div>' +
+    '</div>' +
+    '<div class="scard" style="background:#1D9E75">' +
+      '<div style="font-size:10px;color:#9FE1CB;margin-bottom:6px;">REMESSAS DIGITADAS</div>' +
+      '<div style="font-size:26px;font-weight:700;color:#fff">' + dig + '</div>' +
+      '<div style="font-size:10px;color:#9FE1CB;margin-top:3px;">' + dig + ' DE ' + te + '</div>' +
+    '</div>' +
+    '<div class="scard" style="background:#E24B4A">' +
+      '<div style="font-size:10px;color:#F7C1C1;margin-bottom:6px;">REMESSAS PENDENTES</div>' +
+      '<div style="font-size:26px;font-weight:700;color:#fff">' + pend + '</div>' +
+      '<div style="font-size:10px;color:#F7C1C1;margin-top:3px;">' + pend + ' DE ' + te + '</div>' +
+    '</div>' +
+    '<div class="scard" style="background:#5F5E5A">' +
+      '<div style="font-size:10px;color:#D3D1C7;margin-bottom:6px;">TOTAL ESPERADAS</div>' +
+      '<div style="font-size:26px;font-weight:700;color:#fff">' + te + '</div>' +
+    '</div>';
+}
+
+function renderDonuts() {
+  var reg = DATA[R];
+  var igrejasReg = IGREJAS[R] || {};
+  var grid = document.getElementById('dgrid');
+  grid.innerHTML = '';
+  var media = geralPct(W);
+
+  var lista = Object.keys(reg.distritos).map(function(dName) {
+    var d = reg.distritos[dName];
+    var te = d.total*(W+1), pend = d.s[W].p, dig = te-pend, pct = dig/te*100;
+    return { dName: dName, d: d, te: te, pend: pend, dig: dig, pct: pct };
+  });
+  lista.sort(function(a,b){ return b.pct - a.pct; });
+
+  lista.forEach(function(item, rank) {
+    var dName=item.dName, d=item.d, te=item.te, pend=item.pend, dig=item.dig, pct=item.pct;
+    var cid = 'c' + dName.replace(/[^a-zA-Z0-9]/g,'') + W;
+    var igList = igrejasReg[d.key] || [];
+    var igPend = igList.filter(function(ig){ return pendIgreja(ig,W) > 0; });
+    var cor = getCor(pct, media);
+    var pctR = Math.round(pct);
+    var rankTxt = rank===0?'🥇':rank===1?'🥈':rank===2?'🥉':'#'+(rank+1);
+
+    var igRows = igPend.map(function(ig) {
+      var f = pendIgreja(ig,W);
+      return '<div class="ig-row"><span class="ig-nome">' + ig.nome + '</span><span class="ig-badge">-' + f + '</span></div>';
+    }).join('');
+
+    var igSection = igPend.length > 0
+      ? '<div class="ig-header">' + igPend.length + ' IGREJA' + (igPend.length>1?'S':'') + ' COM PENDÊNCIA</div>' + igRows
+      : '<div class="ig-ok">Todas em dia ✓</div>';
+
+    var card = document.createElement('div');
+    card.className = 'dcard';
+    card.innerHTML =
+      '<div style="font-size:11px;color:#bbb;align-self:flex-end;">' + rankTxt + '</div>' +
+      '<div class="canvas-wrap">' +
+        '<canvas id="' + cid + '" width="110" height="110"></canvas>' +
+        '<div class="canvas-label">' +
+          '<div class="pct-value" style="color:' + cor + '">' + pctR + '%</div>' +
+          '<div class="pct-sub">DIGITADO</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="text-align:center;width:100%">' +
+        '<div class="dist-name">' + dName + '</div>' +
+      '</div>' +
+      '<div style="width:100%;text-align:left;margin-top:2px;">' + igSection + '</div>';
+
+    grid.appendChild(card);
+
+    (function(cid2, dig2, pend2, cor2) {
+      setTimeout(function() {
+        var ctx = document.getElementById(cid2);
+        if (!ctx) return;
+        if (charts[cid2]) { charts[cid2].destroy(); }
+        charts[cid2] = new Chart(ctx, {
+          type: 'doughnut',
+          data: { datasets: [{ data: [dig2, pend2], backgroundColor: [cor2, '#E8E7E0'], borderWidth: 0 }] },
+          options: { responsive: false, cutout: '74%', rotation: -90, plugins: { legend: { display: false }, tooltip: { enabled: false } }, animation: { duration: 400 } }
+        });
+      }, 30);
+    })(cid, dig, pend, cor);
+  });
+}
+
+function renderRegionTabs() {
+  var c = document.getElementById('rtabs');
+  c.innerHTML = '';
+  regioes.forEach(function(r) {
+    var btn = document.createElement('button');
+    btn.className = 'rbtn' + (r===R?' on':'');
+    if (r===R) {
+      var col = DATA[r].color;
+      btn.style.background = col;
+      btn.style.boxShadow = '0 3px 10px ' + col + '99';
+      btn.style.transform = 'translateY(-1px)';
+    }
+    btn.innerHTML = '<span class="rdot" style="background:' + (r===R?'rgba(255,255,255,0.85)':DATA[r].color) + '"></span>' + r;
+    btn.onclick = function() { R=r; renderRegionTabs(); renderDonuts(); };
+    c.appendChild(btn);
+  });
+}
+
+var wtab = document.getElementById('wtabs');
+semanas.forEach(function(s,i) {
+  var btn = document.createElement('button');
+  btn.className = 'wbtn' + (i===0?' on':'');
+  btn.textContent = s;
+  btn.onclick = function() {
+    W=i;
+    var btns = wtab.querySelectorAll('.wbtn');
+    for (var j=0; j<btns.length; j++) { btns[j].className = 'wbtn' + (j===i?' on':''); }
+    renderStats(); renderDonuts();
+  };
+  wtab.appendChild(btn);
+});
+
+renderStats(); renderRegionTabs(); renderDonuts();
+</script>
+</body>
+</html>
